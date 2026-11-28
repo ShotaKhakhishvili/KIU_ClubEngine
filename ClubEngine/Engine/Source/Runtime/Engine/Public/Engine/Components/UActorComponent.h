@@ -5,6 +5,8 @@
 #include <CoreUObject/UObject.h>
 #include <CoreUObject/TObjectHandle.h>
 
+#include <Engine/EngineTypes.h>
+
 namespace CE
 {
 
@@ -32,9 +34,13 @@ protected:
     virtual void OnRegister();
     virtual void OnUnregister();
 
+    virtual void BeginPlay();
+    virtual void EndPlay(EEndPlayReason reason);
+
 private:
     friend class ULevel;
     friend class UWorld;
+    friend class AActor;
 
     AActor* owner = nullptr;
     bool registered = false;

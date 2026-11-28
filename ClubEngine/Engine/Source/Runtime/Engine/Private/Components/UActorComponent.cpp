@@ -56,4 +56,12 @@ void UActorComponent::OnUnregister()
 {
 }
 
+void UActorComponent::BeginPlay()
+{
+}
+
+void UActorComponent::EndPlay(EEndPlayReason reason)
+{
+}
+
 }

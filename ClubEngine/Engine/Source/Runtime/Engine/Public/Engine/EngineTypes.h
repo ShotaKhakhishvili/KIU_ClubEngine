@@ -69,4 +69,11 @@ struct FMinimalViewInfo
     float zFar = 10000.0f;
 };
 
+enum class EEndPlayReason : uint8
+{
+    Destroyed,      // UWorld::Destroy
+    WorldShutdown,  // UWorld::EndPlay at teardown
+    LevelUnloaded   // streamed level removed (later)
+};
+
 }

@@ -43,14 +43,30 @@ protected:
     virtual void OnSpawned();
     virtual void OnDestroyed();
 
+    virtual void BeginPlay();
+    virtual void EndPlay(EEndPlayReason reason);
+
+    template<typename T>
+        requires std::is_base_of_v<UActorComponent,T>
+    T* AddComponent(const char* name);
+
     template<typename T>
         requires std::is_base_of_v<UActorComponent,T>
     T* CreateDefaultSubobject(const char* name);
 
     USceneComponent* rootComponent = nullptr;
 
+    bool HasBegunPlay() const;
+
 private:
     friend class UWorld;
+
+    template<typename T>
+        requires std::is_base_of_v<UActorComponent,T>
+    T* CreateComponentInternal(const char* name);
+
+    void DispatchBeginPlay();
+    void DispatchEndPlay(EEndPlayReason reason);
 
     TArray<UActorComponent*> ownedComponents;
     ULevel* level = FObjectInitializer::GetCurrent();

@@ -20,11 +20,11 @@ protected:
     void OnUnregister() override;
 
 private:
-
     float fov = 90.0f;
     float zNear = 0.1f;
     float zFar = 10000.0f;
 
+    bool usePawnControlRotation = false;
 };
 
 }

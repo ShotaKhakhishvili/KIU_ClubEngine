@@ -9,6 +9,12 @@ IMPLEMENT_CLASS(UWorld)
 
 AActor* UWorld::SpawnActor(UClass* actorClass, const FTransform& transform, const FActorSpawnParameters& params)
 {
+    if (FObjectInitializer::GetCurrent() != nullptr)
+    {
+        CE_LOG(Error, "Can't spawn {} inside an actor constructor.", actorClass ? actorClass->GetName() : "null");
+        return nullptr;
+    }
+
     if (actorClass == nullptr || !actorClass->IsChildOf(AActor::StaticClass()))
     {
         CE_LOG(Error, "Tried To Spawn Non-Actor Class {}.", actorClass ? actorClass->GetName() : "null");
@@ -32,7 +38,7 @@ AActor* UWorld::SpawnActor(UClass* actorClass, const FTransform& transform, cons
         actor->SetName(params.name);
 
     if (!actor->rootComponent)
-        actor->rootComponent = actor->CreateDefaultSubobject<USceneComponent>("DefaultSceneRoot");
+        actor->rootComponent = actor->CreateComponentInternal<USceneComponent>("DefaultSceneRoot");
 
     actor->rootComponent->SetWorldTransform(transform);
     actor->RegisterAllComponents();
