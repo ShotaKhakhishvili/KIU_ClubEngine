@@ -69,6 +69,7 @@ void UWorld::DestroyComponent(T* component)
     component->OnDestroyed();
     std::erase(component->owner->ownedComponents, component);
 }
+
 template <typename T>
     requires std::is_base_of_v<AActor, T>
 T* UWorld::ResolveActor(TObjectHandle<T> handle) const

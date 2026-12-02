@@ -68,10 +68,9 @@ private:
     void DispatchBeginPlay();
     void DispatchEndPlay(EEndPlayReason reason);
 
-    TArray<UActorComponent*> ownedComponents;
-    ULevel* level = FObjectInitializer::GetCurrent();
-
-    EActorState state = EActorState::Constructed;
+    TArray<UActorComponent*>    ownedComponents;
+    ULevel*                     level = FObjectInitializer::GetCurrent();
+    EActorState                 state = EActorState::Constructed;
 };
 
 }

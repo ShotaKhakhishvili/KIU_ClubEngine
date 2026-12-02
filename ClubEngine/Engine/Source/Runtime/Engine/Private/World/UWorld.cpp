@@ -108,6 +108,7 @@ void UWorld::Destroy(AActor* actor)
         level->componentRegistry.Destroy(component->GetHandle());
 
     actor->OnDestroyed();
+    actor->EndPlay(EEndPlayReason::Destroyed);
     actor->UnregisterAllComponents();
 
     for (const auto& component : actor->ownedComponents)

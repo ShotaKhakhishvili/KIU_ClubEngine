@@ -16,8 +16,7 @@ public:
     AVoxelTerrain();
 
 private:
-    UVoxelGrid* voxelGrid;
-
+    UVoxelGrid*                                  voxelGrid;
     std::unordered_map<uint32, EVoxelChunkState> chunkStates;
 };
 
