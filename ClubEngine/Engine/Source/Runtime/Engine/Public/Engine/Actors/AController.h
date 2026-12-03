@@ -21,8 +21,8 @@ public:
     FRotator GetControlRotation() const;
 
 protected:
-    virtual void OnPossess(APawn* pawn);
-    virtual void OnUnpossess();
+    virtual void OnPossess(APawn* newPawn);
+    virtual void OnUnpossess(APawn* oldPawn);
 
     void OnDestroyed() override;
 

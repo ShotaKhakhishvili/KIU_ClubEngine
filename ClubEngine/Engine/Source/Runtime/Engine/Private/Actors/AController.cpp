@@ -34,12 +34,14 @@ void AController::Unpossess()
     UnpossessInternal(GetPawn());
 }
 
-void AController::OnPossess(APawn* pawn)
+void AController::OnPossess(APawn* newPawn)
 {
+    (void)newPawn;
 }
 
-void AController::OnUnpossess()
+void AController::OnUnpossess(APawn* oldPawn)
 {
+    (void)oldPawn;
 }
 
 void AController::OnDestroyed()
@@ -54,7 +56,7 @@ void AController::UnpossessInternal(APawn* oldPawn)
     if (!oldPawn)
         return;
 
-    OnUnpossess();
+    OnUnpossess(oldPawn);
     oldPawn->OnUnpossessed();
 
     oldPawn->controller.Invalidate();

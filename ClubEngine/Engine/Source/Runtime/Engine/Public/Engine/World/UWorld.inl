@@ -57,7 +57,8 @@ void UWorld::DestroyComponent(T* component)
     if(!level || !level->IsAlive(component->GetHandle()))
         return;
 
-    if (component == component->owner->GetRootComponent())
+    if (static_cast<UActorComponent*>(component) ==
+        static_cast<UActorComponent*>(component->owner->GetRootComponent()))
     {
         Destroy(component->owner);
         return;

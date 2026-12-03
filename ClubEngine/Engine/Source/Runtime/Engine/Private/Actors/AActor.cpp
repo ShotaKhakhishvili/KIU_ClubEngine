@@ -51,6 +51,25 @@ bool AActor::IsPendingDestroy() const
     return level && !level->IsAlive(GetHandle());
 }
 
+void AActor::CalcCamera(FMinimalViewInfo& outView) const
+{
+    for (const UActorComponent* component : ownedComponents)
+    {
+        if (const auto* c = dynamic_cast<const UCameraComponent*>(component))
+        {
+            outView = c->GetCameraView();
+            return;
+        }
+    }
+
+    outView = {};
+    if (rootComponent)
+    {
+        outView.pos = rootComponent->GetWorldLocation();
+        outView.rot = rootComponent->GetWorldRotationInQuat();
+    }
+}
+
 void AActor::OnSpawned()
 {
 }

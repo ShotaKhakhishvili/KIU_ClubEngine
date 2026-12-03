@@ -3,7 +3,6 @@
 #include <Core/ClubCore.h>
 
 #include <CoreUObject/UObject.h>
-#include <CoreUObject/TObjectHandle.h>
 
 #include <Engine/Components/USceneComponent.h>
 #include <Engine/World/FObjectInitializer.h>
@@ -38,6 +37,8 @@ public:
     ULevel* GetLevel() const;
 
     bool IsPendingDestroy() const;
+
+    virtual void CalcCamera(FMinimalViewInfo& outView) const;
 
 protected:
     virtual void OnSpawned();
