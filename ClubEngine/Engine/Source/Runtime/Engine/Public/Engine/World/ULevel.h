@@ -2,6 +2,7 @@
 
 #include <CoreUObject/UObject.h>
 #include <CoreUObject/UObjectRegistry.h>
+#include <CoreUObject/TSubclassOf.h>
 
 #include <Engine/Components/UActorComponent.h>
 
@@ -10,6 +11,7 @@
 namespace CE
 {
 
+class AGameModeBase;
 class UWorld;
 
 class ULevel : public UObject
@@ -17,7 +19,7 @@ class ULevel : public UObject
     GENERATED_BODY(ULevel, UObject)
 
 public:
-
+    ULevel() = default;
     explicit ULevel(UWorld* world);
 
     UWorld* GetWorld() const;
@@ -36,14 +38,19 @@ public:
 
     bool IsAlive(UObjectHandle handle) const;
 
+    TSubclassOf<AGameModeBase> GetGameModeClass() const;
+
+protected:
+    TSubclassOf<AGameModeBase>      gameModeClass = TSubclassOf<AGameModeBase>();
+
 private:
     friend class UWorld;
 
     void TickLevel(float dt);
 
-    UWorld* world = nullptr;
-    UObjectRegistry actorRegistry;
-    UObjectRegistry componentRegistry;
+    UWorld*                         world = nullptr;
+    UObjectRegistry                 actorRegistry;
+    UObjectRegistry                 componentRegistry;
 };
 
 }

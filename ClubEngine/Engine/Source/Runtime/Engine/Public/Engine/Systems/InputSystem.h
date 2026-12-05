@@ -18,7 +18,7 @@ public:
     bool Init() override;
     int Update(float dt) override;
 
-    const FInputState& GetState() const;
+    const FInputState& GetInputState() const;
 
 private:
     WindowSystem* windowSystem;

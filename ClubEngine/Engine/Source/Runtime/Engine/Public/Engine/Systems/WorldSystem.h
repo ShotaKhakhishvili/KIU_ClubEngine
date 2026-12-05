@@ -6,9 +6,13 @@
 namespace CE
 {
 
+class InputSystem;
+
 class WorldSystem : public ISystem
 {
 public:
+    explicit WorldSystem(InputSystem* inInputSystem);
+
     const char*         GetName     ()              const       noexcept        override;
     bool                Init        ()                                          override;
     int                 Update      (float dt)                                  override;
@@ -17,7 +21,8 @@ public:
     UWorld&             GetWorld    ()                                                  ;
 
 private:
-    UWorld world;
+    UWorld              world;
+    InputSystem*        inputSystem;
 };
 
 }

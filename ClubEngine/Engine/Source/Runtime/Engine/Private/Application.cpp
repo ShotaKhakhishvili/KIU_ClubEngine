@@ -80,8 +80,8 @@ Application::Application()
     }
 
     auto& windowSystem = AddSystem<WindowSystem>(windowConfig);
-    AddSystem<InputSystem>(&windowSystem);
-    auto& worldSystem = AddSystem<WorldSystem>();
+    auto& inputSystem = AddSystem<InputSystem>(&windowSystem);
+    auto& worldSystem = AddSystem<WorldSystem>(&inputSystem);
     auto& renderSystem = AddSystem<RenderSystem>(&windowSystem, &worldSystem, ERenderBackend::OpenGL);
 
     if (offlineRenderSettings.enabled)
@@ -209,7 +209,12 @@ int Application::Run()
 
     this->PostInit();
 
+    UWorld& world = GetSystem<WorldSystem>()->GetWorld();
+    world.BeginPlay();
+
     const int exitCode = offlineRenderSettings.enabled ? RunOfflineLoop() : RunInteractiveLoop();
+
+    world.EndPlay();
 
     ReleaseAssetDefaults();
 

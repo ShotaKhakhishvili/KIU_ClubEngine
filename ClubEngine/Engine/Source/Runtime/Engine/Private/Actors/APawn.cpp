@@ -39,6 +39,18 @@ void APawn::AddMovementInput(const FVector& worldDirection, const float scale)
     pendingMovementInput += worldDirection * static_cast<double>(scale);
 }
 
+void APawn::AddControllerYawInput(const float value)
+{
+    if (APlayerController* playerController = dynamic_cast<APlayerController*>(GetController()))
+        playerController->AddYawInput(value);
+}
+
+void APawn::AddControllerPitchInput(const float value)
+{
+    if (APlayerController* playerController = dynamic_cast<APlayerController*>(GetController()))
+        playerController->AddPitchInput(value);
+}
+
 FVector APawn::ConsumeMovementInputVector()
 {
     const FVector result = pendingMovementInput;

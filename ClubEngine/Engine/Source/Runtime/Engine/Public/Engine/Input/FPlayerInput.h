@@ -60,7 +60,7 @@ private:
         FInputActionValue           value;
     };
 
-    void RebuildActiveMappings();
+    void                    RebuildActiveMappings();
 
     void                    EvaluateMapping         (FActiveMapping& active, float keyValue, float dt);
     void                    EvaluateAction          (UInputAction* action, float dt, bool finalPass);

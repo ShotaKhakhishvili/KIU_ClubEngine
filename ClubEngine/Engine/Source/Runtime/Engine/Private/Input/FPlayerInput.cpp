@@ -239,13 +239,11 @@ void FPlayerInput::EndRemovedActions()
 
 void FPlayerInput::Dispatch(const TArray<UInputComponent*>& inputStack) const
 {
-    const TArray<UInputComponent*> stack = inputStack;
-
     for (const FFiredEvent& fired : firedEvents)
     {
-        for (UInputComponent* component : stack)
+        for (UInputComponent* component : inputStack)
         {
-            if (component)
+            if (component && !component->IsPendingDestroy())
                 component->DispatchActionTrigger(fired.action, fired.event, fired.value);
         }
     }

@@ -25,7 +25,7 @@ public:
     bool            ShouldClose     ()              const;
 
 private:
-    FWindowConfig                    config;
+    FWindowConfig                   config;
     std::unique_ptr<IWindow>        window;
 };
 

@@ -33,6 +33,7 @@ public:
     static UClass* FindClass(std::string_view);
     uint32 GetClassID() const;
 
+    std::unique_ptr<UObject> Construct() const;
     static const TArray<UClass*>& GetAllClasses();
 
 private:
@@ -40,8 +41,6 @@ private:
 
     static uint32 globalClassID;
     uint32 classID;
-
-    std::unique_ptr<UObject> Construct() const;
 
     const char* name;
     UClass* superClass;

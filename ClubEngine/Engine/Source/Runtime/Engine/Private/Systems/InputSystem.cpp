@@ -5,18 +5,23 @@
 namespace CE
 {
 
+const FInputState& InputSystem::GetInputState() const   { return inputState; }
+
 InputSystem::InputSystem(WindowSystem* windowSystem)
     : windowSystem(windowSystem)
 {
 }
+
 const char* InputSystem::GetName() const noexcept
 {
     return "InputSystem";
 }
+
 bool InputSystem::Init()
 {
     return true;
 }
+
 int InputSystem::Update(const float dt)
 {
     (void)dt;
@@ -65,12 +70,7 @@ int InputSystem::Update(const float dt)
         }
     }
 
-    inputState.mouseDelta = window->GetCursorPosition();
-
     return 0;
 }
-const FInputState& InputSystem::GetState() const
-{
-    return inputState;
-}
+
 }

@@ -64,6 +64,7 @@ protected:
 
 private:
     friend class UWorld;
+    friend class AGameModeBase;
 
     template<typename T>
         requires std::is_base_of_v<UActorComponent,T>

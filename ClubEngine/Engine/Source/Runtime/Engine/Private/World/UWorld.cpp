@@ -7,7 +7,11 @@ namespace CE
 
 IMPLEMENT_CLASS(UWorld)
 
-AActor* UWorld::SpawnActor(UClass* actorClass, const FTransform& transform, const FActorSpawnParameters& params)
+bool UWorld::HasBegunPlay()                                                     const { return begunPlay;                   }
+AGameModeBase* UWorld::GetGameMode()                                            const { return ResolveActor(gameMode);      }
+const TArray<TObjectHandle<APlayerController>>& UWorld::GetPlayerControllers()  const { return playerControllers; }
+
+AActor* UWorld::SpawnActor(const UClass* actorClass, const FTransform& transform, const FActorSpawnParameters& params)
 {
     if (FObjectInitializer::GetCurrent() != nullptr)
     {
@@ -49,12 +53,95 @@ AActor* UWorld::SpawnActor(UClass* actorClass, const FTransform& transform, cons
     return actor;
 }
 
-void UWorld::TickWorld(const float dt)
+APlayerController* UWorld::GetFirstPlayerController() const
 {
-    persistentLevel->TickLevel(dt);
+    for (const TObjectHandle<APlayerController>& handle : playerControllers)
+    {
+        if (APlayerController* playerController = ResolveActor(handle))
+            return playerController;
+    }
+    return nullptr;
+}
 
+void UWorld::SetPersistentLevel(const TSubclassOf<ULevel> levelClass)
+{
+    if (begunPlay)
+    {
+        CE_LOG(Warning, "Can't change the persistent level after BeginPlay.");
+        return;
+    }
+
+    if (!levelClass || levelClass->IsAbstract())
+    {
+        CE_LOG(Error, "Tried to set a null or abstract persistent level class.");
+        return;
+    }
+
+    ULevel* newLevel = static_cast<ULevel*>(levelClass->Construct().release());
+    newLevel->world = this;
+
+    delete persistentLevel;
+    persistentLevel = newLevel;
+}
+
+void UWorld::BeginPlay()
+{
+    if (begunPlay)
+        return;
+
+    TSubclassOf<AGameModeBase> gameModeClass = persistentLevel->GetGameModeClass();
+    if (!gameModeClass)
+        gameModeClass = AGameModeBase::StaticClass();
+
+    AGameModeBase* spawnedGameMode = SpawnActor(gameModeClass, FTransform());
+    if (!spawnedGameMode)
+    {
+        CE_LOG(Error, "Failed to spawn game mode {}.", gameModeClass->GetName());
+        return;
+    }
+    gameMode = TObjectHandle<AGameModeBase>(spawnedGameMode->GetHandle());
+
+    if (APlayerController* playerController = spawnedGameMode->Login())
+    {
+        playerControllers.push_back(TObjectHandle<APlayerController>(playerController->GetHandle()));
+        spawnedGameMode->RestartPlayer(playerController);
+    }
+
+    begunPlay = true;
+    spawnedGameMode->StartPlay();
+}
+
+void UWorld::EndPlay()
+{
+    if (!begunPlay)
+        return;
+
+    begunPlay = false;
+
+    TArray<AActor*> actors;
+    GetAllActorsOfClass(actors);
+
+    for (AActor* actor : actors)
+        actor->DispatchEndPlay(EEndPlayReason::WorldShutdown);
+}
+
+void UWorld::TickWorld(const float dt, const FInputState& inputState)
+{
+    for (const TObjectHandle<APlayerController>& handle : playerControllers)
+    {
+        if (APlayerController* playerController = ResolveActor(handle))
+            playerController->ProcessPlayerInput(dt, inputState);
+    }
+
+    persistentLevel->TickLevel(dt);
     for (ULevel* level : streamedLevels)
         level->TickLevel(dt);
+
+    for (const TObjectHandle<APlayerController>& handle : playerControllers)
+    {
+        if (APlayerController* playerController = ResolveActor(handle))
+            playerController->UpdateCamera();
+    }
 
     persistentLevel->componentRegistry.FlushPendingDestroy();
     persistentLevel->actorRegistry.FlushPendingDestroy();
@@ -64,9 +151,9 @@ void UWorld::TickWorld(const float dt)
         level->actorRegistry.FlushPendingDestroy();
     }
 
-    std::erase_if(viewTargets, [this](const FViewTarget& viewTarget)
+    std::erase_if(playerControllers, [this](const TObjectHandle<APlayerController>& handle)
     {
-        return ResolveComponent(viewTarget.camera) == nullptr;
+        return ResolveActor(handle) == nullptr;
     });
 }
 
@@ -107,8 +194,8 @@ void UWorld::Destroy(AActor* actor)
     for (const auto& component : actor->ownedComponents)
         level->componentRegistry.Destroy(component->GetHandle());
 
+    actor->DispatchEndPlay(EEndPlayReason::Destroyed);
     actor->OnDestroyed();
-    actor->EndPlay(EEndPlayReason::Destroyed);
     actor->UnregisterAllComponents();
 
     for (const auto& component : actor->ownedComponents)
@@ -121,35 +208,6 @@ void UWorld::Destroy(AActor* actor)
 FScene& UWorld::GetScene()
 {
     return scene;
-}    
-
-void UWorld::AddViewTarget(UCameraComponent* camera, const float x, const float y, const float width, const float height)
-{
-    if (camera == nullptr || camera->GetOwner()->GetWorld() != this)
-    {
-        CE_LOG(Warning, "Tried To Add A Null Or Foreign Camera As A View Target.");
-        return;
-    }
-
-    viewTargets.push_back({ TObjectHandle<UCameraComponent>(camera->GetHandle()), x, y, width, height });
-}
-
-void UWorld::RemoveViewTarget(const UCameraComponent* camera)
-{
-    if (camera == nullptr)
-        return;
-
-    const TObjectHandle<UCameraComponent> handle(camera->GetHandle());
-
-    std::erase_if(viewTargets, [&handle](const FViewTarget& viewTarget)
-    {
-        return viewTarget.camera == handle;
-    });
-}
-
-const TArray<FViewTarget>& UWorld::GetViewTargets() const
-{
-    return viewTargets;
 }
 
 }

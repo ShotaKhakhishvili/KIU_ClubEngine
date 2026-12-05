@@ -25,6 +25,18 @@ void AGameModeBase::RestartPlayer(APlayerController* playerController)
     }
 }
 
+void AGameModeBase::StartPlay()
+{
+    TArray<AActor*> actors;
+    GetWorld()->GetAllActorsOfClass(actors);
+
+    for (AActor* actor : actors)
+    {
+        if (!actor->IsPendingDestroy())
+            actor->DispatchBeginPlay();
+    }
+}
+
 APawn* AGameModeBase::SpawnDefaultPawnFor(AController* controller, const FTransform& transform)
 {
     const TSubclassOf<APawn> pawnClass = GetDefaultPawnClassForController(controller);

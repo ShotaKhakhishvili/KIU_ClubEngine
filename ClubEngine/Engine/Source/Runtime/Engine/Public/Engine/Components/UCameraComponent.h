@@ -15,9 +15,8 @@ public:
 
     FMinimalViewInfo GetCameraView() const;
 
-protected:
-    void OnRegister() override;
-    void OnUnregister() override;
+    bool GetUsePawnControlRotation() const;
+    void SetUsePawnControlRotation(bool value);
 
 private:
     float fov = 90.0f;

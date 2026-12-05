@@ -1,7 +1,5 @@
 #pragma once
 
-#include <Core/ClubCore.h>
-
 #include <CoreUObject/UObject.h>
 #include <CoreUObject/TObjectHandle.h>
 #include <CoreUObject/UObjectRegistry.h>
@@ -12,7 +10,9 @@
 #include <Engine/Actors/AActor.h>
 #include <Engine/Components/UActorComponent.h>
 #include <Engine/World/FActorSpawnParameters.h>
-#include <Engine/World/FViewTarget.h>
+#include <Engine/Input/Types/FInputState.h>
+#include <Engine/Actors/AGameModeBase.h>
+#include <Engine/Actors/APlayerController.h>
 
 #include <vector>
 #include <type_traits>
@@ -29,7 +29,7 @@ class UWorld : public UObject
 public:
     ~UWorld();
 
-    AActor* SpawnActor(UClass* actorClass, const FTransform& transform, const FActorSpawnParameters& params = {});
+    AActor* SpawnActor(const UClass* actorClass, const FTransform& transform, const FActorSpawnParameters& params = {});
 
     template<typename T>
         requires std::is_base_of_v<AActor, T>
@@ -70,23 +70,35 @@ public:
 
     FScene& GetScene();
 
-    void AddViewTarget(UCameraComponent* camera, float x = 0.0f, float y = 0.0f, float width = 1.0f, float height = 1.0f);
-    void RemoveViewTarget(const UCameraComponent* camera);
-    const TArray<FViewTarget>& GetViewTargets() const;
+    void SetPersistentLevel(TSubclassOf<ULevel> levelClass);
+
+    bool HasBegunPlay() const;
+
+    AGameModeBase* GetGameMode() const;
+
+    const TArray<TObjectHandle<APlayerController>>& GetPlayerControllers() const;
+    APlayerController* GetFirstPlayerController() const;
 
 private:
     friend class WorldSystem;
+    friend class Application;
+
+    void BeginPlay();
+    void EndPlay();
 
     ULevel* GetLevelFromRegistryID(uint32 registryId) const;
 
-    void TickWorld(float dt);
+    void TickWorld(float dt, const FInputState& inputState);
 
-    ULevel* persistentLevel = new ULevel(this);
-    TArray<ULevel*> streamedLevels;
+    ULevel*                                     persistentLevel = new ULevel(this);
+    TArray<ULevel*>                             streamedLevels;
 
-    TArray<FViewTarget> viewTargets; // This is here temporarily. later well have some sort of camera manager that manages these view targets
+    FScene                                      scene;
 
-    FScene scene;
+    TObjectHandle<AGameModeBase>                gameMode{};
+    TArray<TObjectHandle<APlayerController>>    playerControllers;
+
+    bool                                        begunPlay = false;
 };
 
 }

@@ -19,6 +19,9 @@ public:
     UInputComponent* GetInputComponent() const;
 
     void AddMovementInput(const FVector& worldDirection, float scale = 1.0f);
+    void AddControllerYawInput(float value);
+    void AddControllerPitchInput(float value);
+
     FVector GetPendingMovementInput() const;
     FVector ConsumeMovementInputVector();
 

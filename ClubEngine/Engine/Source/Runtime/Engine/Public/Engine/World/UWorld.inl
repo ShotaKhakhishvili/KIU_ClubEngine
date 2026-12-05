@@ -67,6 +67,9 @@ void UWorld::DestroyComponent(T* component)
     level->componentRegistry.Destroy(component->GetHandle());
     component->UnregisterComponent();
 
+    if (component->owner->HasBegunPlay())
+        component->EndPlay(EEndPlayReason::Destroyed);
+
     component->OnDestroyed();
     std::erase(component->owner->ownedComponents, component);
 }
@@ -75,14 +78,20 @@ template <typename T>
     requires std::is_base_of_v<AActor, T>
 T* UWorld::ResolveActor(TObjectHandle<T> handle) const
 {
-    return GetLevelFromRegistryID(handle.GetRaw().GetRegistryID())->ResolveActor(handle);
+    ULevel* level = GetLevelFromRegistryID(handle.GetRaw().GetRegistryID());
+    if (!level)
+        return nullptr;
+    return level->ResolveActor(handle);
 }
 
 template <typename T>
     requires std::is_base_of_v<UActorComponent, T>
 T* UWorld::ResolveComponent(TObjectHandle<T> handle) const
 {
-    return GetLevelFromRegistryID(handle.GetRaw().GetRegistryID())->ResolveComponent(handle);
+    ULevel* level = GetLevelFromRegistryID(handle.GetRaw().GetRegistryID());
+    if (!level)
+        return nullptr;
+    return level->ResolveComponent(handle);
 }
 
 template <typename T>

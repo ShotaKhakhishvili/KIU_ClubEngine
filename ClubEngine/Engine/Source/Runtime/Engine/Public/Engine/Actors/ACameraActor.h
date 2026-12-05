@@ -15,6 +15,11 @@ public:
 
     UCameraComponent* GetCameraComponent() const;
 
+    int32 autoActivateForPlayer = -1;
+
+protected:
+    void BeginPlay() override;
+
 private:
     UCameraComponent* cameraComponent;
 };

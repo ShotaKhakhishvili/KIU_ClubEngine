@@ -19,13 +19,17 @@ public:
     virtual void RestartPlayer(APlayerController* playerController);
 
 protected:
+    friend class UWorld;
+
+    virtual void StartPlay();
+
     virtual APawn* SpawnDefaultPawnFor(AController* controller, const FTransform& transform);
     virtual FTransform FindPlayerStart() const;
 
     virtual TSubclassOf<APawn> GetDefaultPawnClassForController(AController* controller) const;
 
-    TSubclassOf<APlayerController>  playerControllerClass   = TSubclassOf<APlayerController>();
-    TSubclassOf<APawn>              defaultPlayerPawn       = TSubclassOf<APawn>();
+    TSubclassOf<APlayerController>  playerControllerClass   = APlayerController::StaticClass();
+    TSubclassOf<APawn>              defaultPlayerPawn       = APawn::StaticClass();
 };
 
 }

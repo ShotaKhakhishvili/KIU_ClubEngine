@@ -29,7 +29,7 @@ protected:
 
     void OnDestroyed() override;
 
-    TSubclassOf<APawn>      defaultPawnClass = TSubclassOf<APawn>();
+    TSubclassOf<APawn>      defaultPawnClass = APawn::StaticClass();
 private:
     friend class APawn;
 

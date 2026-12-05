@@ -6,19 +6,14 @@ namespace CE
 
 IMPLEMENT_CLASS(ULevel)
 
+TSubclassOf<AGameModeBase> ULevel::GetGameModeClass()   const { return gameModeClass;   }
+UWorld* ULevel::GetWorld()                              const { return world;           }
+bool ULevel::IsAlive(UObjectHandle handle)              const { return actorRegistry.IsAlive(handle) || componentRegistry.IsAlive(handle); }
+
+
 ULevel::ULevel(UWorld* inWorld)
 {
     world = inWorld;
-}
-
-UWorld* ULevel::GetWorld() const
-{
-    return world;
-}
-
-bool ULevel::IsAlive(UObjectHandle handle) const
-{
-    return actorRegistry.IsAlive(handle) || componentRegistry.IsAlive(handle);
 }
 
 void ULevel::TickLevel(const float dt)

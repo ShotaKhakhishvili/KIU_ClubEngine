@@ -1,18 +1,17 @@
 #include <Engine/Systems/WorldSystem.h>
+#include <Engine/Systems/InputSystem.h>
 
 namespace CE
 {
 
-const char* WorldSystem::GetName() const noexcept 
+WorldSystem::WorldSystem(InputSystem* inputSystem)
+    : inputSystem(inputSystem)
 {
-    return "WorldSystem"; 
 }
 
-int WorldSystem::Update(float dt)
+const char* WorldSystem::GetName() const noexcept
 {
-    world.TickWorld(dt);
-
-    return 0;
+    return "WorldSystem"; 
 }
 
 bool WorldSystem::Init()
@@ -20,6 +19,13 @@ bool WorldSystem::Init()
     CE_LOG(Info, "World was initialized");
 
     return true;
+}
+
+int WorldSystem::Update(const float dt)
+{
+    world.TickWorld(dt, inputSystem->GetInputState());
+
+    return 0;
 }
 
 const UWorld& WorldSystem::GetWorld() const

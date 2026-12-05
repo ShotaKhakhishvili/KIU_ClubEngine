@@ -99,24 +99,27 @@ TArray<FSceneView> RenderSystem::BuildSceneViews(const UWorld& world) const
     const float targetWidth = static_cast<float>(sceneTarget->GetWidth());
     const float targetHeight = static_cast<float>(sceneTarget->GetHeight());
 
-    for (const FViewTarget& viewTarget : world.GetViewTargets())
+    for (const auto& playerControllerHandle : world.GetPlayerControllers())
     {
-        const UCameraComponent* camera = world.ResolveComponent(viewTarget.camera);
-        if (camera == nullptr || !camera->IsRegistered())
+        APlayerController* playerController = world.ResolveActor(playerControllerHandle);
+
+        if (!playerController || playerController->IsPendingDestroy())
             continue;
+
+        FViewportRect viewRect = playerController->GetViewportRect();
 
         FSceneView view;
         view.viewRect = {
-            static_cast<uint32>(viewTarget.x * targetWidth),
-            static_cast<uint32>(viewTarget.y * targetHeight),
-            static_cast<uint32>(viewTarget.width * targetWidth),
-            static_cast<uint32>(viewTarget.height * targetHeight)
+            static_cast<uint32>(viewRect.x * targetWidth),
+            static_cast<uint32>(viewRect.y * targetHeight),
+            static_cast<uint32>(viewRect.width * targetWidth),
+            static_cast<uint32>(viewRect.height * targetHeight)
         };
 
         if (view.viewRect.width == 0 || view.viewRect.height == 0)
             continue;
 
-        const auto [pos, rot, fov, zNear, zFar] = camera->GetCameraView();
+        const auto [pos, rot, fov, zNear, zFar] = playerController->GetCameraManager().GetCameraView();
 
         const float aspect = static_cast<float>(view.viewRect.width) / static_cast<float>(view.viewRect.height);
 

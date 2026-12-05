@@ -24,6 +24,8 @@ void AActor::FinishSpawning(const FTransform& transform)
     rootComponent->SetWorldTransform(transform);
 
     OnSpawned();
+    if (GetWorld() && GetWorld()->HasBegunPlay())
+        DispatchBeginPlay();
 }
 void AActor::Tick(const float dt)
 {

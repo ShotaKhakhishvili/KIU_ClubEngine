@@ -1,10 +1,12 @@
 #include <Engine/Systems/WindowSystem.h>
 
+#include <utility>
+
 namespace CE
 {
 
 WindowSystem::WindowSystem(FWindowConfig config)
-    : config(config)
+    : config(std::move(config))
 {
 }
 
