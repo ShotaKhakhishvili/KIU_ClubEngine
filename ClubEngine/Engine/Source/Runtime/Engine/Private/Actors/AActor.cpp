@@ -1,4 +1,5 @@
 #include <Engine/Actors/AActor.h>
+#include <Engine/Components/UCameraComponent.h>
 #include <Engine/World/UWorld.h>
 
 namespace CE
@@ -6,7 +7,12 @@ namespace CE
 
 IMPLEMENT_CLASS(AActor)
 
-USceneComponent* AActor::GetRootComponent() const { return rootComponent;                   }
+USceneComponent* AActor::GetRootComponent() const { return rootComponent;                       }
+FTransform AActor::GetActorTransform()      const { return rootComponent->GetWorldTransform();  }
+FVector AActor::GetActorLocation()          const { return rootComponent->GetWorldLocation();   }
+FRotator AActor::GetActorRotation()         const { return rootComponent->GetWorldRotation();   }
+FVector AActor::GetActorScale()             const { return rootComponent->GetWorldScale();      }
+
 bool AActor::HasBegunPlay()                 const { return state == EActorState::Playing;   }
 
 void AActor::FinishSpawning(const FTransform& transform)

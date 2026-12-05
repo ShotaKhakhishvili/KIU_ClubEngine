@@ -58,8 +58,15 @@ public:
     T* ResolveActor(TObjectHandle<T> handle) const;
 
     template<typename T>
-    requires std::is_base_of_v<UActorComponent, T>
+        requires std::is_base_of_v<UActorComponent, T>
     T* ResolveComponent(TObjectHandle<T> handle) const;
+
+    template<typename T>
+        requires std::is_base_of_v<AActor, T>
+    void GetAllActorsOfClass(TArray<T*>& outActors);
+
+    template<typename T>
+    T* GetActorOfClass();
 
     FScene& GetScene();
 

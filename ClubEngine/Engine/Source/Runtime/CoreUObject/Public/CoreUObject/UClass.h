@@ -3,6 +3,8 @@
 #include <memory>
 #include <type_traits>
 #include <string_view>
+#include <Core/Containers/TArray.h>
+#include <Core/Types/CoreTypes.h>
 
 namespace CE
 {
@@ -29,9 +31,15 @@ public:
     bool IsAbstract() const noexcept;
 
     static UClass* FindClass(std::string_view);
+    uint32 GetClassID() const;
+
+    static const TArray<UClass*>& GetAllClasses();
 
 private:
     friend class UObjectRegistry;
+
+    static uint32 globalClassID;
+    uint32 classID;
 
     std::unique_ptr<UObject> Construct() const;
 

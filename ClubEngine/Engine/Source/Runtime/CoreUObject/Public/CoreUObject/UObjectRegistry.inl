@@ -31,4 +31,45 @@ void UObjectRegistry::ForEach(F&& fn)
     }
 }
 
+template <typename F>
+void UObjectRegistry::ForEachOfClass(const UClass* objectClass, F&& fn)
+{
+    for (const auto& cls : UClass::GetAllClasses())
+    {
+        if (cls->IsChildOf(objectClass) && !ForEachOfExactClass(cls, fn))
+            return;
+    }
+}
+
+template <typename F>
+bool UObjectRegistry::ForEachOfExactClass(const UClass* objectClass, F&& fn)
+{
+    const uint32 classID = objectClass->GetClassID();
+    if (classID >= objectPoolsByClass.size())
+        return true;
+
+    const TPool<UObjectHandle>& pool = objectPoolsByClass[classID];
+    const TArray<UObjectHandle> handles(pool.begin(), pool.end());
+
+    for (const UObjectHandle handle : handles)
+    {
+        if (!IsAlive(handle))
+            continue;
+        if (!fn(*ResolveRaw(handle)))
+            return false;
+    }
+
+    return true;
+}
+
+template<typename T>
+void UObjectRegistry::GetAllObjectsOfClass(const UClass* objectClass, TArray<T*>& outObjects)
+{
+    ForEachOfClass(objectClass, [&](UObject& object)
+    {
+        outObjects.push_back(static_cast<T*>(&object));
+        return true;
+    });
+}
+
 }

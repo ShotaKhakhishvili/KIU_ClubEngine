@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Core/Types/CoreTypes.h>
+#include <Core/Containers/TPool.h>
 
 #include <CoreUObject/UObject.h>
 #include <CoreUObject/UObjectHandle.h>
@@ -39,12 +40,19 @@ public:
     void FlushPendingDestroy();
     void DestroyRegistry();
 
+    template<typename F>
+    void ForEachOfClass(const UClass* objectClass, F&& fn);
+
+    template<typename T>
+    void GetAllObjectsOfClass(const UClass* objectClass, TArray<T*>& outObjects);
+
 private:
     struct Slot
     {
         std::unique_ptr<UObject> object;
         uint32 generation = 0;
         bool alive = false;
+        TPoolHandle<UObjectHandle> classPoolEntry;
     };
 
     UObjectHandle Emplace(std::unique_ptr<UObject> object);
@@ -52,14 +60,18 @@ private:
     UObject* ResolveRaw(UObjectHandle handle);
     Slot* GetSlotFromHandle(UObjectHandle handle);
 
-    std::vector<uint32> pendingDestroy;
+    template<typename F>
+    bool ForEachOfExactClass(const UClass* objectClass, F&& fn);
 
-    std::vector<uint32> freeList;
-    std::vector<Slot> slots;
-    uint64 nextID = 0;
+    TArray<uint32>                  pendingDestroy;
 
-    static uint32 registryCounter;
-    uint32 registryId;
+    TArray<uint32>                  freeList;
+    TArray<Slot>                    slots;
+    TArray<TPool<UObjectHandle>>    objectPoolsByClass;
+    uint64                          nextID = 0;
+
+    static uint32                   registryCounter;
+    uint32                          registryId;
 };
 
 }

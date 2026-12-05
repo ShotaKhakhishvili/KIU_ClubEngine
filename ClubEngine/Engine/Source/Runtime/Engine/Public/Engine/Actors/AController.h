@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreUObject/TSubclassOf.h>
 #include <Engine/Actors/AActor.h>
 #include <Engine/Actors/APawn.h>
 
@@ -20,12 +21,15 @@ public:
     void SetControlRotation(const FRotator& rotation);
     FRotator GetControlRotation() const;
 
+    TSubclassOf<APawn> GetDefaultPawnClass() const;
+
 protected:
     virtual void OnPossess(APawn* newPawn);
     virtual void OnUnpossess(APawn* oldPawn);
 
     void OnDestroyed() override;
 
+    TSubclassOf<APawn>      defaultPawnClass = TSubclassOf<APawn>();
 private:
     friend class APawn;
 

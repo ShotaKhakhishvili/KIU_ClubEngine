@@ -85,4 +85,35 @@ T* UWorld::ResolveComponent(TObjectHandle<T> handle) const
     return GetLevelFromRegistryID(handle.GetRaw().GetRegistryID())->ResolveComponent(handle);
 }
 
+template <typename T>
+    requires std::is_base_of_v<AActor, T>
+void UWorld::GetAllActorsOfClass(TArray<T*>& outActors)
+{
+    persistentLevel->actorRegistry.GetAllObjectsOfClass(T::StaticClass() ,outActors);
+    for (ULevel* streamedLevel : streamedLevels)
+    {
+        streamedLevel->actorRegistry.GetAllObjectsOfClass(T::StaticClass(), outActors);
+    }
+}
+
+template<typename T>
+T* UWorld::GetActorOfClass()
+{
+    T* found = nullptr;
+    auto take = [&](UObject& object)
+    {
+        found = static_cast<T*>(&object);
+        return false;
+    };
+
+    persistentLevel->actorRegistry.ForEachOfClass(T::StaticClass(), take);
+    for (ULevel* level : streamedLevels)
+    {
+        if (found)
+            break;
+        level->actorRegistry.ForEachOfClass(T::StaticClass(), take);
+    }
+    return found;
+}
+
 }

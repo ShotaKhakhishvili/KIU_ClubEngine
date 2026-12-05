@@ -1,7 +1,5 @@
 #pragma once
 
-#include <Core/ClubCore.h>
-
 #include <CoreUObject/UObject.h>
 
 #include <Engine/Components/USceneComponent.h>
@@ -32,6 +30,11 @@ public:
     void UnregisterAllComponents();
 
     USceneComponent* GetRootComponent() const;
+
+    FTransform GetActorTransform() const;
+    FVector GetActorLocation() const;
+    FRotator GetActorRotation() const;
+    FVector GetActorScale() const;
 
     UWorld* GetWorld() const;
     ULevel* GetLevel() const;

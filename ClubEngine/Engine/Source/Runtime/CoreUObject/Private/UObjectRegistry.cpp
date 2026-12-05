@@ -68,6 +68,11 @@ UObjectHandle UObjectRegistry::Emplace(std::unique_ptr<UObject> object)
 
     slot.object->selfHandle = handle;
 
+    const uint32 classID = slot.object->GetClass()->GetClassID();
+    if (classID >= objectPoolsByClass.size())
+        objectPoolsByClass.resize(classID + 1);
+    slot.classPoolEntry = objectPoolsByClass[classID].Add(handle);
+
     return handle;
 }
 
@@ -142,7 +147,9 @@ void UObjectRegistry::FlushPendingDestroy()
 {
     for(const uint32 index : pendingDestroy)
     {
-        slots[index].object.reset();
+        Slot& slot = slots[index];
+        objectPoolsByClass[slot.object->GetClass()->GetClassID()].Remove(slot.classPoolEntry);
+        slot.object.reset();
         freeList.push_back(index);
     }
 
@@ -155,6 +162,7 @@ void UObjectRegistry::DestroyRegistry()
 
     freeList.clear();
     pendingDestroy.clear();
+    objectPoolsByClass.clear();
     slots.clear();
     nextID = 0;
 }

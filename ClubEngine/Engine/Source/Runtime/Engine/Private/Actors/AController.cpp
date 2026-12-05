@@ -10,6 +10,8 @@ IMPLEMENT_CLASS(AController)
 
 APawn* AController::GetPawn()                                   const   { return pawn.IsValid() ? GetWorld()->ResolveActor(pawn) : nullptr;}
 FRotator AController::GetControlRotation()                      const   { return controlRotation;       }
+TSubclassOf<APawn> AController::GetDefaultPawnClass()           const   { return defaultPawnClass;      }
+
 void AController::SetControlRotation(const FRotator& rotation)          { controlRotation = rotation;   }
 
 void AController::Possess(APawn* newPawn)
