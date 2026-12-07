@@ -1,35 +1,11 @@
 #pragma once
 
-#include <cstdint>
+#include <Core/Types/THandle.h>
 
 namespace CE::RHI
 {
     template<typename T>
-    class RHIHandle
-    {
-    public:
-        uint32_t id{0};
-
-        void Invalidate() noexcept
-        {
-            id = 0;
-        }
-
-        bool IsValid() const noexcept
-        {
-            return id != 0;
-        }
-
-        bool operator==(const RHIHandle& other)const noexcept
-        {
-            return this->id == other.id;
-        }
-
-        bool operator!=(const RHIHandle& other)const noexcept
-        {
-            return this->id != other.id;
-        }
-    };
+    using RHIHandle = THandle<T>;
 
     class RHIShaderTag{};
     class RHITextureTag{};

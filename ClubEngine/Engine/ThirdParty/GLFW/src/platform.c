@@ -129,7 +129,7 @@ GLFWbool _glfwSelectPlatform(int desiredID, _GLFWplatform* platform)
 }
 
 //////////////////////////////////////////////////////////////////////////
-//////                        GLFW public API                       //////
+//////                        GLFW Public API                       //////
 //////////////////////////////////////////////////////////////////////////
 
 GLFWAPI int glfwGetPlatform(void)

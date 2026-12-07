@@ -556,7 +556,7 @@ void _glfwCenterCursorInContentArea(_GLFWwindow* window)
 
 
 //////////////////////////////////////////////////////////////////////////
-//////                        GLFW public API                       //////
+//////                        GLFW Public API                       //////
 //////////////////////////////////////////////////////////////////////////
 
 GLFWAPI int glfwGetInputMode(GLFWwindow* handle, int mode)

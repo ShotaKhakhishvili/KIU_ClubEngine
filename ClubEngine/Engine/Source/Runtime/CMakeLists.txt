@@ -1,4 +1,6 @@
 add_subdirectory(Core)
+add_subdirectory(AudioCore)
+add_subdirectory(Audio.Miniaudio)
 add_subdirectory(Platform)
 add_subdirectory(Project)
 add_subdirectory(CoreUObject)
@@ -14,14 +16,16 @@ add_library(ClubRuntime INTERFACE)
 add_library(ClubEngine::Runtime ALIAS ClubRuntime)
 
 target_link_libraries(ClubRuntime INTERFACE
-  ClubEngine::Core
-  ClubEngine::Platform
-  ClubEngine::Project
-  ClubEngine::CoreUObject
-  ClubEngine::Asset
-  ClubEngine::RenderCore
-  ClubEngine::RHIOpenGL
-  ClubEngine::Renderer
-  ClubEngine::Engine
-  ClubEngine::Launch
+        ClubEngine::Core
+        ClubEngine::AudioCore
+        ClubEngine::AudioMiniaudio
+        ClubEngine::Platform
+        ClubEngine::Project
+        ClubEngine::CoreUObject
+        ClubEngine::Asset
+        ClubEngine::RenderCore
+        ClubEngine::RHIOpenGL
+        ClubEngine::Renderer
+        ClubEngine::Engine
+        ClubEngine::Launch
 )

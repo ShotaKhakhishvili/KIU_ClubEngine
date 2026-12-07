@@ -298,7 +298,7 @@ void _glfwSplitBPP(int bpp, int* red, int* green, int* blue)
 
 
 //////////////////////////////////////////////////////////////////////////
-//////                        GLFW public API                       //////
+//////                        GLFW Public API                       //////
 //////////////////////////////////////////////////////////////////////////
 
 GLFWAPI GLFWmonitor** glfwGetMonitors(int* count)

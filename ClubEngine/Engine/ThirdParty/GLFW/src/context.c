@@ -610,7 +610,7 @@ GLFWbool _glfwStringInExtensionString(const char* string, const char* extensions
 
 
 //////////////////////////////////////////////////////////////////////////
-//////                        GLFW public API                       //////
+//////                        GLFW Public API                       //////
 //////////////////////////////////////////////////////////////////////////
 
 GLFWAPI void glfwMakeContextCurrent(GLFWwindow* handle)

@@ -255,7 +255,7 @@ extern "C" {
  #error "You must not have both GLFW_DLL and _GLFW_BUILD_DLL defined"
 #endif
 
-/* GLFWAPI is used to declare public API functions for export
+/* GLFWAPI is used to declare Public API functions for export
  * from the DLL / shared library / dynamic library.
  */
 #if defined(_WIN32) && defined(_GLFW_BUILD_DLL)

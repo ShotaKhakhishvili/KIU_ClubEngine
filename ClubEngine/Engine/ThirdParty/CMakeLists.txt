@@ -25,6 +25,26 @@ target_include_directories(ThirdParty_glm INTERFACE
   ${CMAKE_CURRENT_SOURCE_DIR}/glm
 )
 
+# ---------------- miniaudio (compile miniaudio.c) ----------------
+add_library(ThirdParty_miniaudio STATIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/miniaudio/miniaudio.c
+)
+add_library(ThirdParty::miniaudio ALIAS ThirdParty_miniaudio)
+
+target_include_directories(ThirdParty_miniaudio SYSTEM PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/miniaudio
+)
+
+target_compile_definitions(ThirdParty_miniaudio PUBLIC
+        MA_NO_ENCODING      # we only play files, never write them
+        MA_NO_GENERATION    # no built-in waveform/noise generators
+)
+
+if(UNIX AND NOT APPLE)
+    find_package(Threads REQUIRED)
+    target_link_libraries(ThirdParty_miniaudio PUBLIC Threads::Threads m ${CMAKE_DL_LIBS})
+endif()
+
 # ---------------- STB (header-only) ----------------
 add_library(ThirdParty_stb INTERFACE)
 add_library(ThirdParty::stb ALIAS ThirdParty_stb)
@@ -59,5 +79,5 @@ target_include_directories(ThirdParty_cgltf SYSTEM INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/cgltf
 )
 
-
 set_target_properties(ThirdParty_glad PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(ThirdParty_glad ThirdParty_miniaudio PROPERTIES POSITION_INDEPENDENT_CODE ON)

@@ -27,7 +27,7 @@
 ///
 /// ## About
 /// This is a minimal state immediate mode graphical user interface toolkit
-/// written in ANSI C and licensed under public domain. It was designed as a simple
+/// written in ANSI C and licensed under Public domain. It was designed as a simple
 /// embeddable user interface for application and does not have any dependencies,
 /// a default renderbackend or OS window and input handling but instead provides a very modular
 /// library approach by using simple input state for input and draw
@@ -3029,7 +3029,7 @@ NK_API void nk_tree_element_pop(struct nk_context*);
  *
  * ============================================================================= */
 struct nk_list_view {
-/* public: */
+/* Public: */
     int begin, end, count;
 /* private: */
     int total_height;
@@ -5573,7 +5573,7 @@ struct nk_pool {
 };
 
 struct nk_context {
-/* public: can be accessed freely */
+/* Public: can be accessed freely */
     struct nk_input input;
     struct nk_style style;
     struct nk_buffer memory;
@@ -10561,7 +10561,7 @@ nk__draw_next(const struct nk_draw_command *cmd,
  *                          RECT PACK
  *
  * --------------------------------------------------------------*/
-/* stb_rect_pack.h - v0.05 - public domain - rectangle packing */
+/* stb_rect_pack.h - v0.05 - Public domain - rectangle packing */
 /* Sean Barrett 2014 */
 #define NK_RP__MAXVAL  0xffff
 typedef unsigned short nk_rp_coord;
@@ -10930,7 +10930,7 @@ nk_rp_pack_rects(struct nk_rp_context *context, struct nk_rp_rect *rects, int nu
  *
  * ===============================================================
  */
-/* stb_truetype.h - v1.07 - public domain */
+/* stb_truetype.h - v1.07 - Public domain */
 #define NK_TT_MAX_OVERSAMPLE   8
 #define NK_TT__OVER_MASK  (NK_TT_MAX_OVERSAMPLE-1)
 
@@ -21700,7 +21700,7 @@ nk_do_scrollbarh(nk_flags *state,
  *                          TEXT EDITOR
  *
  * ===============================================================*/
-/* stb_textedit.h - v1.8  - public domain - Sean Barrett */
+/* stb_textedit.h - v1.8  - Public domain - Sean Barrett */
 struct nk_text_find {
    float x,y;    /* position of n'th character */
    float height; /* height of line */
@@ -25449,13 +25449,13 @@ nk_tooltipfv(struct nk_context *ctx, const char *fmt, va_list args)
 ///    SOFTWARE.
 ///    ------------------------------------------------------------------------------
 ///    ALTERNATIVE B - Public Domain (www.unlicense.org)
-///    This is free and unencumbered software released into the public domain.
+///    This is free and unencumbered software released into the Public domain.
 ///    Anyone is free to copy, modify, publish, use, compile, sell, or distribute this
 ///    software, either in source code form or as a compiled binary, for any purpose,
 ///    commercial or non-commercial, and by any means.
 ///    In jurisdictions that recognize copyright laws, the author or authors of this
-///    software dedicate any and all copyright interest in the software to the public
-///    domain. We make this dedication for the benefit of the public at large and to
+///    software dedicate any and all copyright interest in the software to the Public
+///    domain. We make this dedication for the benefit of the Public at large and to
 ///    the detriment of our heirs and successors. We intend this dedication to be an
 ///    overt act of relinquishment in perpetuity of all present and future rights to
 ///    this software under copyright law.
@@ -25660,7 +25660,7 @@ nk_tooltipfv(struct nk_context *ctx, const char *fmt, va_list args)
 ///                        window was in Read Only Mode.
 /// - 2016/08/30 (1.13.1) - Fixed popup panel padding handling which was previously just
 ///                        a hack for combo box and menu.
-/// - 2016/08/30 (1.13.0) - Removed `NK_WINDOW_DYNAMIC` flag from public API since
+/// - 2016/08/30 (1.13.0) - Removed `NK_WINDOW_DYNAMIC` flag from Public API since
 ///                        it is bugged and causes issues in window selection.
 /// - 2016/08/30 (1.12.0) - Removed scaler size. The size of the scaler is now
 ///                        determined by the scrollbar size.
@@ -25769,7 +25769,7 @@ nk_tooltipfv(struct nk_context *ctx, const char *fmt, va_list args)
 /// ## Credits
 /// Developed by Micha Mettke and every direct or indirect github contributor. <br /><br />
 ///
-/// Embeds [stb_texedit](https://github.com/nothings/stb/blob/master/stb_textedit.h), [stb_truetype](https://github.com/nothings/stb/blob/master/stb_truetype.h) and [stb_rectpack](https://github.com/nothings/stb/blob/master/stb_rect_pack.h) by Sean Barret (public domain) <br />
+/// Embeds [stb_texedit](https://github.com/nothings/stb/blob/master/stb_textedit.h), [stb_truetype](https://github.com/nothings/stb/blob/master/stb_truetype.h) and [stb_rectpack](https://github.com/nothings/stb/blob/master/stb_rect_pack.h) by Sean Barret (Public domain) <br />
 /// Uses [stddoc.c](https://github.com/r-lyeh/stddoc.c) from r-lyeh@github.com for documentation generation <br /><br />
 /// Embeds ProggyClean.ttf font by Tristan Grimmer (MIT license). <br />
 ///

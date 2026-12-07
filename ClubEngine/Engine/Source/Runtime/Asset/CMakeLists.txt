@@ -19,6 +19,7 @@ target_link_libraries(CEAsset
     PUBLIC
     ClubEngine::CoreUObject
     ClubEngine::RenderCore
+    ClubEngine::AudioCore
     PRIVATE
     ClubEngine::AssetImport
 )

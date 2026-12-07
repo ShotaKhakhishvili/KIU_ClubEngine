@@ -1,5 +1,5 @@
 /*
- * 3-D gear wheels.  This program is in the public domain.
+ * 3-D gear wheels.  This program is in the Public domain.
  *
  * Command line options:
  *    -info      print GL implementation information

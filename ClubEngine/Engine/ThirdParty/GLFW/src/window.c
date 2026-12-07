@@ -174,7 +174,7 @@ void _glfwInputWindowMonitor(_GLFWwindow* window, _GLFWmonitor* monitor)
 }
 
 //////////////////////////////////////////////////////////////////////////
-//////                        GLFW public API                       //////
+//////                        GLFW Public API                       //////
 //////////////////////////////////////////////////////////////////////////
 
 GLFWAPI GLFWwindow* glfwCreateWindow(int width, int height,
