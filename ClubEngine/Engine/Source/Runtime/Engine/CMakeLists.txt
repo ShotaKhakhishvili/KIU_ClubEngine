@@ -21,6 +21,7 @@ target_link_libraries(CEEngine
     ClubEngine::Platform
     ClubEngine::Asset
     ClubEngine::Renderer
+    ClubEngine::Audio
   PRIVATE
     ClubEngine::AssetImport
     ClubEngine::Project

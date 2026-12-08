@@ -19,7 +19,7 @@ class RenderSystem final : public ISystem
 {
 public:
 
-    RenderSystem(WindowSystem* windowSystem, WorldSystem* worldSystem, CE::ERenderBackend backend = CE::ERenderBackend::OpenGL); // Make OpenGL a default (not like we don't have anything else)
+    RenderSystem(WindowSystem* windowSystem, WorldSystem* worldSystem, RHI::Backend backend = RHI::Backend::OpenGL); // Make OpenGL a default (not like we don't have anything else)
 
     const char* GetName() const noexcept    override;
 
@@ -27,7 +27,7 @@ public:
     void    Shutdown    ()                      override;
     int     Update      (float dt)              override;
 
-    void SetBackend(CE::ERenderBackend backend);
+    void SetBackend(RHI::Backend backend);
 
     void SetFixedTargetSize(uint32 width, uint32 height);
     bool ReadSceneColor(TArray<uint8>& outPixels) const;
@@ -40,7 +40,7 @@ private:
     std::unique_ptr<Renderer>   renderer;
     WindowSystem*               windowSystem;
     WorldSystem*                worldSystem;
-    ERenderBackend              backend;
+    RHI::Backend                backend;
 
     uint32 fixedWidth  = 0;
     uint32 fixedHeight = 0;

@@ -7,9 +7,11 @@ namespace CE
 
 IMPLEMENT_CLASS(UWorld)
 
-bool UWorld::HasBegunPlay()                                                     const { return begunPlay;                   }
-AGameModeBase* UWorld::GetGameMode()                                            const { return ResolveActor(gameMode);      }
-const TArray<TObjectHandle<APlayerController>>& UWorld::GetPlayerControllers()  const { return playerControllers; }
+bool UWorld::HasBegunPlay()                                                     const   { return begunPlay;                     }
+AGameModeBase* UWorld::GetGameMode()                                            const   { return ResolveActor(gameMode);        }
+const TArray<TObjectHandle<APlayerController>>& UWorld::GetPlayerControllers()  const   { return playerControllers;             }
+FScene& UWorld::GetScene()                                                              { return scene;                         }
+FAudioScene& UWorld::GetAudioScene()                                                    { return audioScene;                    }
 
 AActor* UWorld::SpawnActor(const UClass* actorClass, const FTransform& transform, const FActorSpawnParameters& params)
 {
@@ -203,11 +205,6 @@ void UWorld::Destroy(AActor* actor)
 
     actor->ownedComponents.clear();
     actor->rootComponent = nullptr;
-}
-
-FScene& UWorld::GetScene()
-{
-    return scene;
 }
 
 }

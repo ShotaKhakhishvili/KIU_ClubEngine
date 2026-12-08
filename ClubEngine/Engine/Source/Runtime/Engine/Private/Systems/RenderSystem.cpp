@@ -1,4 +1,3 @@
-#include <Core/ClubCore.h>
 #include <Core/Math/MathFunctions.h>
 
 #include <RenderCore/RHI/IRHI.h>
@@ -9,13 +8,10 @@
 #include <Engine/Systems/WindowSystem.h>
 #include <Engine/Systems/WorldSystem.h>
 
-
-#include "../CEConvert.h"
-
 namespace CE
 {
 
-RenderSystem::RenderSystem(WindowSystem* windowSystem,  WorldSystem* worldSystem, ERenderBackend backend)
+RenderSystem::RenderSystem(WindowSystem* windowSystem,  WorldSystem* worldSystem, RHI::Backend backend)
 {
     this->backend = backend;
     this->windowSystem = windowSystem;
@@ -24,7 +20,7 @@ RenderSystem::RenderSystem(WindowSystem* windowSystem,  WorldSystem* worldSystem
 
 bool RenderSystem::Init()
 {
-    renderer = std::make_unique<Renderer>(ToRHI(backend));
+    renderer = std::make_unique<Renderer>(backend);
 
     const IWindow* window = windowSystem->GetWindow();
     sceneTarget = std::make_unique<FRenderTarget>(window->GetWidth(), window->GetHeight(), true);
@@ -71,9 +67,9 @@ int RenderSystem::Update(float dt)
     return 0;
 }
 
-void RenderSystem::SetBackend(const CE::ERenderBackend backend)
+void RenderSystem::SetBackend(const RHI::Backend backend)
 {
-    renderer->SetBackend(ToRHI(backend));
+    renderer->SetBackend(backend);
 }
 
 void RenderSystem::SetFixedTargetSize(uint32 width, uint32 height)

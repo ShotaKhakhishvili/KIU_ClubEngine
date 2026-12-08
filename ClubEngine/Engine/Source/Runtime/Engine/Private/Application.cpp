@@ -11,6 +11,7 @@
 #include <Asset/ImportAssetBuilder.h>
 
 #include <Platform/FWindowConfig.h>
+
 #include <Project/ActiveProject.h>
 
 #include <Engine/Application.h>
@@ -18,6 +19,7 @@
 #include <Engine/Systems/RenderSystem.h>
 #include <Engine/Systems/WindowSystem.h>
 #include <Engine/Systems/WorldSystem.h>
+#include <Engine/Systems/AudioSystem.h>
 #include <Engine/FOfflineRenderSettings.h>
 
 #include <filesystem>
@@ -82,8 +84,8 @@ Application::Application()
     auto& windowSystem = AddSystem<WindowSystem>(windowConfig);
     auto& inputSystem = AddSystem<InputSystem>(&windowSystem);
     auto& worldSystem = AddSystem<WorldSystem>(&inputSystem);
-    auto& renderSystem = AddSystem<RenderSystem>(&windowSystem, &worldSystem, ERenderBackend::OpenGL);
-
+    auto& renderSystem = AddSystem<RenderSystem>(&windowSystem, &worldSystem, RHI::Backend::OpenGL);
+    AddSystem<AudioSystem>(&worldSystem, offlineRenderSettings.enabled ? Audio::FBackend::Null : Audio::FBackend::Miniaudio);
     if (offlineRenderSettings.enabled)
         renderSystem.SetFixedTargetSize(offlineRenderSettings.width, offlineRenderSettings.height);
 }

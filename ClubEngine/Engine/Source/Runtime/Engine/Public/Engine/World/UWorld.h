@@ -5,6 +5,8 @@
 #include <CoreUObject/UObjectRegistry.h>
 #include <CoreUObject/TSubclassOf.h>
 
+#include <Audio/Scene/FAudioScene.h>
+
 #include <Renderer/Scene/FScene.h>
 
 #include <Engine/Actors/AActor.h>
@@ -69,6 +71,7 @@ public:
     T* GetActorOfClass();
 
     FScene& GetScene();
+    FAudioScene& GetAudioScene();
 
     void SetPersistentLevel(TSubclassOf<ULevel> levelClass);
 
@@ -94,6 +97,7 @@ private:
     TArray<ULevel*>                             streamedLevels;
 
     FScene                                      scene;
+    FAudioScene                                 audioScene;
 
     TObjectHandle<AGameModeBase>                gameMode{};
     TArray<TObjectHandle<APlayerController>>    playerControllers;
