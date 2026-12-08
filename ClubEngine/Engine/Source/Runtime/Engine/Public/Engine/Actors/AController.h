@@ -2,6 +2,7 @@
 
 #include <CoreUObject/TSubclassOf.h>
 #include <Engine/Actors/AActor.h>
+#include <Engine/Actors/ADefaultPawn.h>
 #include <Engine/Actors/APawn.h>
 
 namespace CE
@@ -29,7 +30,7 @@ protected:
 
     void OnDestroyed() override;
 
-    TSubclassOf<APawn>      defaultPawnClass = APawn::StaticClass();
+    TSubclassOf<APawn>      defaultPawnClass = ADefaultPawn::StaticClass();
 private:
     friend class APawn;
 

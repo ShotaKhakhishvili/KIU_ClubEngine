@@ -29,7 +29,7 @@ protected:
     virtual TSubclassOf<APawn> GetDefaultPawnClassForController(AController* controller) const;
 
     TSubclassOf<APlayerController>  playerControllerClass   = APlayerController::StaticClass();
-    TSubclassOf<APawn>              defaultPlayerPawn       = APawn::StaticClass();
+    TSubclassOf<APawn>              defaultPlayerPawn       = ADefaultPawn::StaticClass();
 };
 
 }
