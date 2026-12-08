@@ -87,6 +87,7 @@ void AudioMixer::SyncVoice(FAudioSourceProxy& proxy, const FAudioListener& liste
     if (proxy.playRequest == 0)
     {
         ReleaseVoice(proxy);
+        proxy.voiceRequest = 0;
         return;
     }
 
@@ -156,6 +157,7 @@ void AudioMixer::ReleaseVoice(FAudioSourceProxy& proxy)
 
     proxy.voiceHandle.Invalidate();
     proxy.voiceStarted = false;
+    proxy.voiceRequest = 0;
 }
 
 void AudioMixer::ComputePanGain(const FAudioSourceProxy& proxy, const FAudioListener& listener, float& outPan, float& outGain)
@@ -172,7 +174,8 @@ void AudioMixer::ComputePanGain(const FAudioSourceProxy& proxy, const FAudioList
     const double  maxDist   = proxy.settings.maxDistance;
 
     outGain = static_cast<float>(1.0 - std::clamp(distance / maxDist, 0.0, 1.0));
-    outPan  = static_cast<float>(std::clamp(Dot(toSource, listener.right) / maxDist, -1.0, 1.0));
+    const FVector dir = distance > 1e-4 ? toSource / distance : FVector{};
+    outPan = static_cast<float>(std::clamp(Dot(dir, listener.right), -1.0, 1.0));
 }
 
 }

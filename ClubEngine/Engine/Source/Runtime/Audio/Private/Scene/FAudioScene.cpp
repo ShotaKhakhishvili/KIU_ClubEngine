@@ -76,6 +76,7 @@ bool FAudioScene::StopSource(const FAudioSourceProxyHandle handle)
         return false;
 
     proxy->playRequest = 0;
+    proxy->voiceRequest = 0;
     return true;
 }
 
