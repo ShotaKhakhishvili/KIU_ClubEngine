@@ -79,5 +79,4 @@ target_include_directories(ThirdParty_cgltf SYSTEM INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/cgltf
 )
 
-set_target_properties(ThirdParty_glad PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(ThirdParty_glad ThirdParty_miniaudio PROPERTIES POSITION_INDEPENDENT_CODE ON)

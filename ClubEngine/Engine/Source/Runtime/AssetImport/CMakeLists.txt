@@ -22,6 +22,7 @@ target_link_libraries(CEAssetImport
     ClubEngine::Core
     ThirdParty::stb
     ThirdParty::cgltf
+    ThirdParty::miniaudio
 )
 
 target_compile_definitions(CEAssetImport PRIVATE CEASSETIMPORT_BUILD)

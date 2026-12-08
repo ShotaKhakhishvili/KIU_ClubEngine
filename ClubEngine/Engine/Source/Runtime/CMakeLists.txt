@@ -5,6 +5,7 @@ add_subdirectory(Platform)
 add_subdirectory(Project)
 add_subdirectory(CoreUObject)
 add_subdirectory(Asset)
+add_subdirectory(Audio)
 add_subdirectory(AssetImport)
 add_subdirectory(RenderCore)
 add_subdirectory(RHI.OpenGL)
@@ -23,6 +24,7 @@ target_link_libraries(ClubRuntime INTERFACE
         ClubEngine::Project
         ClubEngine::CoreUObject
         ClubEngine::Asset
+        ClubEngine::Audio
         ClubEngine::RenderCore
         ClubEngine::RHIOpenGL
         ClubEngine::Renderer

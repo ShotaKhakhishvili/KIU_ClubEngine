@@ -27,7 +27,7 @@ struct FDeviceDesc
 
 struct FSoundDesc
 {
-    FSampleFormat    format      = FSampleFormat::F32;
+    FSampleFormat   format      = FSampleFormat::F32;
     uint32          channels    = 0;
     uint32          sampleRate  = 0;
     uint64          frameCount  = 0;
