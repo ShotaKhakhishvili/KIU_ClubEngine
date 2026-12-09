@@ -10,6 +10,7 @@
 
 namespace CE
 {
+struct FPrimitiveSceneProxy;
 
 class FScene;
 class Renderer
@@ -23,9 +24,25 @@ public:
 
     void SetBackend(RHI::Backend backend);
 
-    void DrawStaticMesh(const UStaticMesh& staticMesh, const TArray<TObjectHandle<UMaterial>>& overrideMaterials, const FMatrix4x4F& localToWorld) const;
-
 private:
+    struct FTranslucentDraw
+    {
+        const UStaticMesh* mesh;
+        const FSubMesh*    subMesh;
+        UMaterial*         material;
+        FMatrix4x4F        localToWorld;
+        float              distSq;
+    };
+
+    TArray<FTranslucentDraw> translucentDraws;
+
+    void HandlePrimitiveDraw(const FVectorF& viewOrigin, const FPrimitiveSceneProxy& proxy);
+    UMaterial* ResolveSubMeshMaterial(const UStaticMesh& staticMesh, const FSubMesh& subMesh,
+                                      const TArray<TObjectHandle<UMaterial>>& overrides) const;
+    void DrawSubMesh(const UStaticMesh& staticMesh, const FSubMesh& subMesh, UMaterial& material,
+                     const FMatrix4x4F& localToWorld, bool forceNoDepthWrite = false) const;
+
+
     static void EnsureBufferCapacity(RHI::BufferHandle& handle, uint32& capacity, uint32 required, uint32 elementSize);
     void UpdateLightSSBOs(const FSceneViewFamily& sceneViewFamily);
 

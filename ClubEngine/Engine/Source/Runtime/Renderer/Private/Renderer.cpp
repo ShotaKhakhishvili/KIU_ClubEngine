@@ -11,11 +11,21 @@
 
 #include <Renderer/Renderer.h>
 #include "Renderer/FRenderTarget.h"
+
+#include <algorithm>
 #include <Renderer/FFrameData.h>
 #include <Renderer/Scene/FScene.h>
 
 namespace CE
 {
+
+namespace
+{
+bool IsTranslucent(const RHI::BlendMode mode)
+{
+    return mode == RHI::BlendMode::Translucent || mode == RHI::BlendMode::Additive;
+}
+}
 
 void Renderer::EnsureBufferCapacity(RHI::BufferHandle& handle, uint32& capacity, const uint32 required, const uint32 elementSize)
 {
@@ -147,67 +157,92 @@ Renderer::~Renderer()
     RHI::Get().Shutdown();
 }
 
-void Renderer::DrawStaticMesh(const UStaticMesh& staticMesh, const TArray<TObjectHandle<UMaterial>>& overrideMaterials, const FMatrix4x4F& localToWorld) const
+void Renderer::HandlePrimitiveDraw(const FVectorF& viewOrigin, const FPrimitiveSceneProxy& proxy)
 {
-    if(!staticMesh.GetVertexArray().IsValid())
+    if (!proxy.isVisible || !proxy.staticMesh.IsValid())
+        return;
+
+    const UStaticMesh* mesh = Resolve(proxy.staticMesh);
+
+    if (!mesh || !mesh->GetVertexArray().IsValid())
+        return;
+
+    for (const FSubMesh& subMesh : mesh->GetSubMeshes())
     {
-        CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Vertex Array");
+        UMaterial* material = ResolveSubMeshMaterial(*mesh, subMesh, proxy.overrideMaterials);
+
+        if (!material)
+            continue;
+
+        if (IsTranslucent(material->GetRenderState().blendMode))
+        {
+            const FVectorF delta = proxy.localToWorld[3].XYZ() - viewOrigin;
+
+            translucentDraws.push_back({
+                mesh, &subMesh, material, proxy.localToWorld,
+                Dot(delta, delta)
+            });
+        }
+        else
+        {
+            DrawSubMesh(*mesh, subMesh, *material, proxy.localToWorld);
+        }
+    }
+}
+
+UMaterial* Renderer::ResolveSubMeshMaterial(const UStaticMesh& staticMesh, const FSubMesh& subMesh, const TArray<TObjectHandle<UMaterial>>& overrides) const
+{
+    const auto& materials = staticMesh.GetMaterials();
+    const uint32 slot = subMesh.materialIndex;
+
+    if(slot >= materials.size())
+    {
+        CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Material index");
+        return nullptr;
+    }
+
+    TObjectHandle<UMaterial> materialHandle;
+
+    if(slot < overrides.size() && overrides[slot].IsValid())
+        materialHandle = overrides[slot];
+    else if(slot < materials.size())
+        materialHandle = materials[slot];
+
+    if(!materialHandle.IsValid())
+    {
+        CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Material");
+        return nullptr;
+    }
+
+    UMaterial* material = Resolve(materialHandle);
+
+    if(!material)
+    {
+        CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Null Material");
+        return nullptr;
+    }
+
+    return material;
+}
+
+void Renderer::DrawSubMesh(const UStaticMesh& staticMesh, const FSubMesh& subMesh, UMaterial& material, const FMatrix4x4F& localToWorld, bool forceNoDepthWrite) const
+{
+    if (!material.Bind())
+    {
+        CE_LOG(Warning, "Tried To Draw Sub Mesh But Couldn't Bind Material");
         return;
     }
 
-    const auto& subMeshes = staticMesh.GetSubMeshes();
-    const auto& materials = staticMesh.GetMaterials();
-
     RHI::Get().BindVertexArray(staticMesh.GetVertexArray());
+    RHI::Get().SetUniformMat4("u_Model", localToWorld);
 
-    for(const auto& subMesh : subMeshes)
-    {
-        const uint32 slot = subMesh.materialIndex;
+    const RHI::FRenderStateDesc& renderState = material.GetRenderState();
 
-        if(slot >= materials.size())
-        {
-            CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Material index");
-            continue;
-        }
-
-        TObjectHandle<UMaterial> materialHandle;
-
-        if(slot < overrideMaterials.size() && overrideMaterials[slot].IsValid())
-            materialHandle = overrideMaterials[slot];
-        else if(slot < materials.size())
-            materialHandle = materials[slot];
-
-        if(!materialHandle.IsValid())
-        {
-            CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Material");
-            continue;
-        }
-
-        UMaterial* material = Resolve(materialHandle);
-
-        if(!material)
-        {
-            CE_LOG(Warning, "Tried To Draw Sub Mesh With Invalid Null Material");
-            continue;
-        }
-
-        if(!material->Bind())
-        {
-            CE_LOG(Warning, "Tried To Draw Sub Mesh But Couldn't Bind Material");
-            continue;
-        }
-
-        RHI::Get().SetUniformMat4("u_Model", localToWorld);
-
-        const RHI::FRenderStateDesc& renderState = material->GetRenderState();
-
-        RHI::Get().SetCullMode(renderState.cullMode);
-        RHI::Get().SetBlendMode(renderState.blendMode);
-        RHI::Get().SetDepthTest(renderState.depthTest);
-        RHI::Get().SetDepthWrite(renderState.depthWrite);
-
-        RHI::Get().DrawIndexed(subMesh.drawDesc);
-    }
+    RHI::Get().SetCullMode(renderState.cullMode);
+    RHI::Get().SetBlendMode(renderState.blendMode);
+    RHI::Get().SetDepthTest(renderState.depthTest);
+    RHI::Get().SetDepthWrite(renderState.depthWrite && !forceNoDepthWrite);
+    RHI::Get().DrawIndexed(subMesh.drawDesc);
 }
 
 void Renderer::SetBackend(RHI::Backend backend)
@@ -254,6 +289,8 @@ void Renderer::Render(const FSceneViewFamily& sceneViewFamily)
 
     for (const FSceneView& view : sceneViewFamily.GetViews())
     {
+        translucentDraws.clear();
+
         RHI::Get().SetViewport(view.viewRect);
         RHI::Get().SetScissor(view.viewRect);
 
@@ -274,14 +311,25 @@ void Renderer::Render(const FSceneViewFamily& sceneViewFamily)
         RHI::Get().BindBufferBase(frameDataHandle, frameDataSlot);
         RHI::Get().WriteBuffer(frameDataHandle, &frameData, sizeof(frameData), 0);
 
-        sceneViewFamily.GetScene()->ForEachPrimitive([this](const FPrimitiveSceneProxy& proxy)
-        {
-            if (!proxy.isVisible || !proxy.staticMesh.IsValid())
-                return;
+        const FVectorF viewOrigin{
+            static_cast<float>(view.viewOrigin.x),
+            static_cast<float>(view.viewOrigin.y),
+            static_cast<float>(view.viewOrigin.z)
+        };
 
-            if (const UStaticMesh* mesh = Resolve(proxy.staticMesh))
-                DrawStaticMesh(*mesh, proxy.overrideMaterials, proxy.localToWorld);
+        sceneViewFamily.GetScene()->ForEachPrimitive([this, &viewOrigin](const FPrimitiveSceneProxy& proxy)
+        {
+            HandlePrimitiveDraw(viewOrigin, proxy);
         });
+
+        std::ranges::sort(translucentDraws,
+        [](const auto& a, const auto& b)
+        {
+            return a.distSq > b.distSq;
+        });
+
+        for (const auto& d : translucentDraws)
+            DrawSubMesh(*d.mesh, *d.subMesh, *d.material, d.localToWorld, true);
     }
 
     RHI::Get().EndRenderPass();
